@@ -20,6 +20,8 @@
 #include <SDL2/SDL2_gfxPrimitives.h>
 
 
+#define graph_rgb(r, g, b) 	((r) | ((g) << 8) | ((b) << 16) | (255 << 24))
+	  
 
 extern volatile int __done;
 
@@ -48,6 +50,7 @@ typedef SDL_Surface *ScrArea;
 
 #ifdef LIBPG_IMPL
 void timebase_regist();
+void timebase_remove();
 extern SDL_Renderer *screen;
 #endif
 
@@ -65,7 +68,7 @@ extern "C" {
 /**
  *  returns an rgb color from components
  */
-RGB graph_rgb(int r, int g, int b);
+//RGB graph_rgb(int r, int g, int b);
 
 /**
  *  returns the "transparent" color

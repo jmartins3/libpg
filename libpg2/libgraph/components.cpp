@@ -229,6 +229,10 @@ void ct_dec(Counter *c) {
 	ct_show(c);
 }
 
+void ct_reset(Counter *c) {
+	c->val = 0;
+	ct_show(c);
+}
 
 /*
  * Funções para lidar com botões

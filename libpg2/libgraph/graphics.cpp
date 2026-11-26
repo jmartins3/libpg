@@ -159,7 +159,7 @@ bool graph_save_screen(const char *path) {
 	return true;
 }
 
-RGB graph_rgb(int r, int g, int b) {
+RGB graph_rgb0(int r, int g, int b) {
 	// gfx documentation is wrong
 	// this is done according to the source code
 	// ATTENTION! - This just works in little-endian arquitectures
@@ -263,6 +263,11 @@ void graph_round_rect(short x0, short y0, short w, short h, RGB color, bool toFi
 		roundedRectangleColor(screen, x0, y0, x1, y1, 10, (Uint32) color);
 }
 
+/**
+ * Initializes the graphics, specifying the title, width and height for the graphic window.
+ * Must be called first library use.
+ * Returns 0 if all is ok, -1 if an initialization error ocurrs.	 
+ */
 int graph_init2(const char title[], int width, int height) {
 	SDL_Rect clip;
 	
@@ -288,6 +293,12 @@ int graph_init2(const char title[], int width, int height) {
 	 
 	return 0;
 }
+
+/**
+ *  Initializes the graphics. Must be called first library use.
+ *  Sets the windows with a default title, width and height.
+ *  Returns 0 if all is ok, -1 if an initialization error ocurrs.	 
+ */
 
 int graph_init() {
 	return graph_init2("PG Graphics", GRAPH_WIDTH, GRAPH_HEIGHT);

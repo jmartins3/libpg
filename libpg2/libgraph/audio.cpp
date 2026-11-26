@@ -72,7 +72,7 @@ void audio_process() {
 
 bool audio_open() {
 	if (!opened) {
-		if (Mix_OpenAudio(11025, MIX_DEFAULT_FORMAT, 2, 4096) == -1) {
+		if (Mix_OpenAudio(44100, MIX_DEFAULT_FORMAT, 2, 2048) == -1) {
 				 fprintf(stderr, "Could not open audio mixer, error:%s\n", Mix_GetError());
 				 return false;
 		}

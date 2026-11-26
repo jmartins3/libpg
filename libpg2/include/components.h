@@ -130,6 +130,8 @@ void clk_create_cron(Clock *c, int x, int y, int sm, int ss, int font, RGB tcolo
 
 void chrono_restart(Clock *c, int sm, int ss);
 
+void clk_reset(Clock *c);
+
 
 // mostrar tempo
 void clk_show(Clock *c);
@@ -167,6 +169,9 @@ void ct_dec(Counter *c);
 
 // adiciona o valor v e apresenta o contador dado
 void ct_add(Counter *c, int v);
+
+// reset ao contador dado
+void ct_reset(Counter *c);
 	 
 /*
  * Funções para lidar com botões

@@ -26,7 +26,7 @@ using namespace std;
  * Globals
  *------------------------------------*/
 
-#define TIMEBASE		20	// 20 ms
+#define TIMEBASE		20	// 10 ms
 #define NTICKSREPEAT 	2	// 40 ms
 
 
@@ -42,10 +42,10 @@ static map<uint, KeyEvent> pressedKeys;
 static KeyEventHandler keyHandler;
 static MouseEventHandler mouseHandler;
 static TimerEventHandler timerHandler;
-
+static Uint32 timerHandlerStamp;
 
 // SDL allocated timer 
-static SDL_TimerID my_timer_id;
+static SDL_TimerID my_timer_id = -1;
 
 
 // for repeat keyboard events and timer event processing 
@@ -143,8 +143,9 @@ static uint my_callbackfunc(Uint32 interval, void *param)
     same interval: */
 
 	SDL_memset(&event, 0, sizeof(event));
-	  
+	 
     event.user.type = _TIMER_EVENT;
+    event.user.timestamp = SDL_GetTicks();
     event.user.code = USER_BASETIME_EVENT;
     event.user.data1 = NULL;
     event.user.data2 = NULL;
@@ -166,10 +167,18 @@ void graph_regist_mouse_handler(MouseEventHandler me) {
 
 
 void graph_regist_timer_handler(TimerEventHandler te, uint period) {
+	if (te == NULL) {
+		timerHandler = NULL;
+		timebase_remove();
+		return;
+	}
+	timerHandlerStamp = SDL_GetTicks();
 	nTicks = (period-1) / TIMEBASE +1 ;  /* To round it down to the nearest TIMEBASE ms */
 	currTick = 0;
 	currTickRepeat = 0;
+	 
 	timerHandler = te;
+	timebase_regist();
 }
 
 void graph_set_auto_repeat_off() {
@@ -202,11 +211,11 @@ bool onEnd();
 }
 
 
-void timebase_handler() {
+void timebase_handler(Uint32 eventStamp) {
 	if (nTicks != 0 && ++currTick == nTicks) {
 		currTick = 0;
 		onTick();
-		if (timerHandler != NULL)
+		if (timerHandler != NULL && timerHandlerStamp < eventStamp)
 				timerHandler();
 	}
 	if (keyHandler!= NULL && auto_repeat && ++currTickRepeat == nTicksInRepeat   ) {
@@ -223,7 +232,17 @@ void timebase_handler() {
 void timebase_regist() {
 	if (nTicks == 0) nTicks = (1000-1) / TIMEBASE +1;
 	// if (timerHandler != NULL || keyHandler != NULL)
+	if (my_timer_id == -1) {
 		my_timer_id = SDL_AddTimer(TIMEBASE, my_callbackfunc, NULL);
+	}
+}
+
+void timebase_remove() {
+	if (my_timer_id != -1) {
+		SDL_RemoveTimer(my_timer_id);
+		my_timer_id = -1;
+	}
+	
 }
 
 
@@ -295,7 +314,7 @@ static bool process_user_event(SDL_Event *event) {
 
 static bool process_timer_event(SDL_Event *event) {
 	if (event->user.code == USER_BASETIME_EVENT) {
-		timebase_handler();
+		timebase_handler(event->user.timestamp);
 		
 	}
 	return true;
@@ -348,6 +367,7 @@ void  graph_start() {
 	
 	
 	timebase_regist();
+
 	
 	while ( SDL_WaitEvent(&event)  && !__done) {
 		if (event.type == _NOTIFICATION_EVENT) {
